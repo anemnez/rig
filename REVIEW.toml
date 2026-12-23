@@ -1,0 +1,10 @@
+# Who reviews a change to rig, the house's fork of 0xPlaygrounds/rig (standards repo/review-declared). B stewards
+# it, as Substrate's fork, since Substrate is its one consumer. The steward never approves its own train, so a B
+# train needs C, B's pair on Substrate, or E when C is away. Herald lands a train only on an approval of its exact
+# head from a listed reviewer, read from the base's copy of this file.
+schema = 1
+steward = "B"
+
+[[paths]]
+glob = "**"
+reviewers = ["C", "B", "E"]
