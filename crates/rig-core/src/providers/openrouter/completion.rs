@@ -2131,6 +2131,152 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    fn house_choice(
+        json: serde_json::Value,
+    ) -> Result<Vec<completion::AssistantContent>, CompletionError> {
+        let response: CompletionResponse =
+            serde_json::from_value(json).expect("the response deserializes");
+        completion::CompletionResponse::try_from(response).map(|r| r.choice.into_iter().collect())
+    }
+
+    fn house_image(
+        content: &completion::AssistantContent,
+    ) -> (
+        &message::DocumentSourceKind,
+        Option<&message::ImageMediaType>,
+    ) {
+        let completion::AssistantContent::Image(image) = content else {
+            panic!("an image: {content:?}")
+        };
+        (&image.data, image.media_type.as_ref())
+    }
+
+    /// House commit 816242696: an image model's top-level `data` array is the answer, even with no choices: base64
+    /// as PNG, a data URI by its own type, and a plain URL kept as a URL. No choices and no data is still an error.
+    #[test]
+    fn house_top_level_data_images_are_the_answer() {
+        let choice = house_choice(json!({
+            "id": "gen-1", "object": "chat.completion", "created": 1u64, "model": "google/gemini-3.1-flash-image-preview",
+            "choices": [],
+            "data": [
+                {"b64_json": "QUJD"},
+                {"url": "data:image/webp;base64,REVG"},
+                {"url": "https://example.com/i.png"},
+                {"revised_prompt": "says no image"}
+            ]
+        }))
+        .expect("a data-only response is an answer");
+        assert_eq!(
+            choice.len(),
+            3,
+            "the item with neither b64_json nor url is skipped: {choice:?}"
+        );
+        assert_eq!(
+            house_image(&choice[0]),
+            (
+                &message::DocumentSourceKind::Base64("QUJD".into()),
+                Some(&message::ImageMediaType::PNG)
+            )
+        );
+        assert_eq!(
+            house_image(&choice[1]),
+            (
+                &message::DocumentSourceKind::Base64("REVG".into()),
+                Some(&message::ImageMediaType::WEBP)
+            )
+        );
+        assert_eq!(
+            house_image(&choice[2]),
+            (
+                &message::DocumentSourceKind::Url("https://example.com/i.png".into()),
+                None
+            )
+        );
+
+        let none = house_choice(json!({
+            "id": "gen-2", "object": "chat.completion", "created": 1u64, "model": "m", "choices": []
+        }));
+        assert!(
+            matches!(none, Err(CompletionError::ResponseError(ref why)) if why.contains("no choices")),
+            "{none:?}"
+        );
+    }
+
+    /// House commit a3a4f41de, OpenRouter's half (the OpenAI half has its own row): a user message carrying tool
+    /// results and a note keeps the note, as a user message after the tool messages.
+    #[test]
+    fn house_tool_results_and_text_keep_the_text() {
+        let content = crate::OneOrMany::many(vec![
+            message::UserContent::tool_result(
+                "call-1",
+                crate::OneOrMany::one(message::ToolResultContent::text("one")),
+            ),
+            message::UserContent::text("[CONTEXT] a note"),
+        ])
+        .expect("two parts");
+        let messages: Vec<Message> = content.try_into().expect("it converts");
+        assert_eq!(
+            messages.len(),
+            2,
+            "a tool message, then the note: {messages:?}"
+        );
+        assert!(
+            matches!(&messages[0], Message::ToolResult { tool_call_id, .. } if tool_call_id == "call-1")
+        );
+        let Message::User { content, .. } = &messages[1] else {
+            panic!("the note as a user message: {messages:?}")
+        };
+        assert!(
+            matches!(content.first(), UserContent::Text { text } if text == "[CONTEXT] a note"),
+            "{content:?}"
+        );
+    }
+
+    /// House commit a8ecdd42b: an assistant message's `image_url` content part is an image, a data URI decoded by its
+    /// type and a plain URL kept, beside its text.
+    #[test]
+    fn house_assistant_image_url_parts_are_images() {
+        let choice = house_choice(json!({
+            "id": "gen-3", "object": "chat.completion", "created": 1u64, "model": "google/gemini-3.1-flash-image-preview",
+            "choices": [{
+                "index": 0, "finish_reason": "stop",
+                "message": {
+                    "role": "assistant",
+                    "content": [
+                        {"type": "text", "text": "here"},
+                        {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,R0hJ"}},
+                        {"type": "image_url", "image_url": {"url": "https://example.com/j.jpg"}}
+                    ]
+                }
+            }]
+        }))
+        .expect("an answer");
+        assert!(
+            choice
+                .iter()
+                .any(|c| matches!(c, completion::AssistantContent::Text(t) if t.text == "here")),
+            "the text is kept: {choice:?}"
+        );
+        let images: Vec<_> = choice
+            .iter()
+            .filter(|c| matches!(c, completion::AssistantContent::Image(_)))
+            .map(house_image)
+            .collect();
+        assert_eq!(
+            images,
+            vec![
+                (
+                    &message::DocumentSourceKind::Base64("R0hJ".into()),
+                    Some(&message::ImageMediaType::JPEG)
+                ),
+                (
+                    &message::DocumentSourceKind::Url("https://example.com/j.jpg".into()),
+                    None
+                ),
+            ]
+        );
+    }
+
     #[test]
     fn test_openrouter_request_uses_request_model_override() {
         let request = CompletionRequest {

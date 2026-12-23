@@ -786,11 +786,7 @@ impl TryFrom<Message> for message::Message {
                     assistant_content.push(message::AssistantContent::reasoning(reasoning));
                 }
 
-                assistant_content.extend(
-                    content
-                        .into_iter()
-                        .map(|content| message::AssistantContent::from(content)),
-                );
+                assistant_content.extend(content.into_iter().map(message::AssistantContent::from));
 
                 assistant_content.extend(
                     tool_calls

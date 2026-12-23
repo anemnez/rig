@@ -1386,6 +1386,36 @@ impl From<MessageError> for CompletionError {
 mod tests {
     use super::{Message, Reasoning, ReasoningContent};
 
+    /// House commit 0b56afdc4: each video constructor keeps its source as given, base64, raw bytes or a URL.
+    #[test]
+    fn house_video_constructors_keep_their_source() {
+        use super::{DocumentSourceKind, UserContent, Video, VideoMediaType};
+        let UserContent::Video(Video {
+            data, media_type, ..
+        }) = UserContent::video("QUJD", Some(VideoMediaType::MP4))
+        else {
+            panic!("video is a video");
+        };
+        assert_eq!(data, DocumentSourceKind::Base64("QUJD".into()));
+        assert_eq!(media_type, Some(VideoMediaType::MP4));
+        let UserContent::Video(Video { data, .. }) = UserContent::video_raw(vec![1u8, 2, 3], None)
+        else {
+            panic!("video_raw is a video");
+        };
+        assert_eq!(data, DocumentSourceKind::Raw(vec![1, 2, 3]));
+        let UserContent::Video(Video {
+            data, media_type, ..
+        }) = UserContent::video_url("https://example.com/v.webm", Some(VideoMediaType::WEBM))
+        else {
+            panic!("video_url is a video");
+        };
+        assert_eq!(
+            data,
+            DocumentSourceKind::Url("https://example.com/v.webm".into())
+        );
+        assert_eq!(media_type, Some(VideoMediaType::WEBM));
+    }
+
     #[test]
     fn reasoning_constructors_and_accessors_work() {
         let single = Reasoning::new("think");
