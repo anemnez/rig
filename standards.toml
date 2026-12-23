@@ -1,0 +1,6 @@
+schema = 1
+# anemnez/rig is the house's fork of rig-core (D's fork form, prova-project-standards bbf4bed). It keeps upstream's
+# licence, layout and docs, so only standards.FORK_SKIPS skip it; every other rule still holds it. base is the upstream
+# commit the house commits sit on: upstream main at #1791, under the four commits Substrate needs (the video
+# constructors, two OpenRouter image parses, and tool-result text kept on the wire).
+fork = { upstream = "https://github.com/0xPlaygrounds/rig", base = "a92beeedb19f" }
