@@ -39,7 +39,7 @@ ordered-float = { workspace = true }
 quick-xml = { workspace = true, optional = true }
 rayon = { workspace = true, optional = true }
 reqwest = { workspace = true, features = ["json", "stream", "multipart"] }
-rig-derive = { version = "0.37.0", path = "../rig-derive", optional = true }
+rig-derive = { version = "0.37.0", path = "../rig-derive", registry-index = "sparse+http://127.0.0.1:7787/crates/index/", optional = true }
 schemars = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
