@@ -8,6 +8,11 @@ readme = "README.md"
 description = "An opinionated library for building LLM powered applications."
 repository = "https://github.com/0xPlaygrounds/rig"
 
+# The house's fork, said in the crate Artichoke holds (D m/116413): the same values as standards.toml's fork, which
+# the standards hold equal.
+[package.metadata.anemnez]
+fork = { upstream = "https://github.com/0xPlaygrounds/rig", base = "a92beeedb19f" }
+
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
