@@ -1,6 +1,7 @@
 [package]
 name = "rig-derive"
-version = "0.1.14"
+version.workspace = true
+publish = ["artichoke"]
 edition = { workspace = true }
 license = "MIT"
 description = "Internal crate that implements Rig derive macros."

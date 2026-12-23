@@ -1,6 +1,7 @@
 [package]
 name = "rig"
 version = "0.37.0"
+publish = false
 edition = { workspace = true }
 license = "MIT"
 readme = "README.md"
@@ -40,6 +41,9 @@ opt-level = "s"
 
 
 [workspace.package]
+# The fork's release line (Herald stamps the patch and the commit, `release = "crates"`): rig-core and rig-derive
+# publish at it to Artichoke, the house's registry, and every other member publishes nowhere.
+version = "0.37.0"
 edition = "2024"
 
 [workspace.dependencies]

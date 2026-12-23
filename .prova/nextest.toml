@@ -1,0 +1,9 @@
+# The nextest profile the ut leg conducts (proofs/ut/nextest.prova.lua), reached through `--tool-config-file
+# prova:<this file>`, so upstream's own nextest config, if any, keeps working and takes precedence. fail-fast is off,
+# so one conduct adopts every case; a hung test is ended after 5 periods of 60 s.
+[profile.prova]
+fail-fast = false
+slow-timeout = { period = "60s", terminate-after = 5 }
+
+[profile.prova.junit]
+path = "junit.xml"

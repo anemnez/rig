@@ -1,6 +1,7 @@
 [package]
 name = "rig-scylladb"
 version = "0.2.6"
+publish = false
 edition = { workspace = true }
 license = "MIT"
 readme = "README.md"

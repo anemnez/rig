@@ -1,0 +1,24 @@
+# rig's gate, as Herald runs it (`prova run all --reuse`): upstream's own tests and a proof of each house commit
+# (D's ruling for the fork, ergon:R/rig-fork-repo-row). The house shape rules skip a declared fork (standards.toml,
+# fork = { upstream, base }); the project standards' other rules join this gate once their rows for rig are listed.
+[isolation]
+env = { XDG_CONFIG_HOME = "{run}/xdg", ANEMNEZ_FABRIC_ROOT = "{run}/fabric", GIT_AUTHOR_NAME = "prova", GIT_AUTHOR_EMAIL = "prova@anemnez.invalid", GIT_COMMITTER_NAME = "prova", GIT_COMMITTER_EMAIL = "prova@anemnez.invalid", JJ_USER = "prova", JJ_EMAIL = "prova@anemnez.invalid" }
+
+[run]
+proofs = ["proofs"]
+
+# rig-core's unit tests, upstream's and the house_* proofs, conducted once via cargo nextest and adopted.
+[profiles.ut]
+description = "rig-core's unit tests, upstream's and the house commits' proofs, conducted once via cargo nextest"
+proofs      = ["ut"]
+switches    = ["ut"]
+must_run    = ["cargo-nextest"]
+
+# Herald's gate: every proof plus the ut leg.
+[profiles.all]
+description = "the gate: rig-core's unit tests and the house commits' proofs"
+switches    = ["ut"]
+must_run    = ["cargo-nextest"]
+
+[requires]
+prova = ">= 0.20.2"

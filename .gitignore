@@ -14,5 +14,7 @@ target/
 node_modules/
 dist/
 
-# prova's per-workspace lock dir (conducts run from substrate drop it here)
-.prova/
+# prova's run state (its locks, ledger and plants); the suite itself, .prova/*.toml, is the gate's and is kept
+.prova/var/
+.prova/plant/
+.luarc.json
